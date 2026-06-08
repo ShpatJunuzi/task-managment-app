@@ -1,0 +1,20 @@
+{
+  "name": "task-management-app",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "preview": "npm --prefix frontend run preview"
+  },
+  "dependencies": {
+    "axios": "^1.17.0",
+    "bootstrap": "^5.3.8",
+    "bootstrap-icons": "^1.13.1",
+    "jwt-decode": "^4.0.0",
+    "perfect-scrollbar": "^1.5.6",
+    "pinia": "^3.0.4",
+    "sweetalert2": "^11.26.25",
+    "vue-router": "^5.1.0"
+  }
+}
