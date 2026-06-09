@@ -22,7 +22,7 @@ const { isAdmin } = useAdministration()
       <div class="sidebar-header position-relative">
         <div class="d-flex justify-content-between align-items-center">
           <div class="logo">
-            <span class="fw-bold text-primary fs-5">✓ Taskflow</span>
+            <span class="fw-bold text-primary fs-5">✓ Taskly</span>
           </div>
           <div class="sidebar-toggler x">
             <a href="#" class="sidebar-hide d-xl-none d-block">

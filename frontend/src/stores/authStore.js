@@ -7,19 +7,17 @@ export const useAuthStore = defineStore('auth', () => {
   const token = ref(localStorage.getItem('token') || null)
 
   async function logIn(email, password) {
-  // TODO: replace with real API call when backend is ready
-  // const response = await client.post('/auth/login', { email, password })
-  
-  const fakeToken = btoa(JSON.stringify({ 
-    email, 
-    role: email.includes('admin') ? 'ADMIN' : 'USER',
-    sub: email,
-    exp: Date.now() + 86400000
-  }))
-  
-  token.value = fakeToken
-  localStorage.setItem('token', fakeToken)
-}
+    const response = await client.post('/auth/login', { email, password })
+    if (response.data.token) {
+      token.value = response.data.token
+      localStorage.setItem('token', token.value)
+    }
+  }
+
+  async function register(firstName, lastName, email, password, role) {
+    await client.post('/auth/register', { firstName, lastName, email, password, role })
+  }
+
   function logOut() {
     token.value = null
     localStorage.removeItem('token')
@@ -27,14 +25,10 @@ export const useAuthStore = defineStore('auth', () => {
 
   const isAuthenticated = computed(() => !!token.value)
 
- const loggedInUser = computed(() => {
-  if (!token.value) return null
-  try {
-    return JSON.parse(atob(token.value))
-  } catch {
-    return null
-  }
-})
+  const loggedInUser = computed(() => {
+    if (!token.value) return null
+    try { return jwtDecode(token.value) } catch { return null }
+  })
 
-  return { logIn, logOut, isAuthenticated, loggedInUser }
+  return { logIn, register, logOut, isAuthenticated, loggedInUser }
 })

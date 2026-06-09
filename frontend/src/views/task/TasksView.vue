@@ -1,50 +1,47 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { useTaskService } from '@/composables/useTaskService.js'
 import { useAppToast } from '@/composables/useAppToast.js'
+import AppSpinner from '@/components/ui/AppSpinner.vue'
 
-const router = useRouter()
-const { showSuccess, showDialog } = useAppToast()
+const { tasks, getAllTasks, remove } = useTaskService()
+const { showSuccess, showError, showDialog } = useAppToast()
+const loading = ref(false)
 
-// Mock tasks data — replace with API call later
-const tasks = ref([
-  { id: 1, title: 'Design the UI', description: 'Create wireframes for the app', status: 'IN_PROGRESS', priority: 'HIGH', dueDate: '2026-06-10' },
-  { id: 2, title: 'Setup Spring Boot', description: 'Initialize the backend project', status: 'TODO', priority: 'HIGH', dueDate: '2026-06-12' },
-  { id: 3, title: 'Write API docs', description: 'Document all REST endpoints', status: 'TODO', priority: 'MEDIUM', dueDate: '2026-06-15' },
-  { id: 4, title: 'Setup database', description: 'Configure PostgreSQL and Flyway', status: 'DONE', priority: 'HIGH', dueDate: '2026-06-08' },
-])
-
-const statusClass = (status) => {
-  if (status === 'DONE') return 'badge bg-success'
-  if (status === 'IN_PROGRESS') return 'badge bg-warning'
-  return 'badge bg-secondary'
-}
-
-const priorityClass = (priority) => {
-  if (priority === 'HIGH') return 'badge bg-danger'
-  if (priority === 'MEDIUM') return 'badge bg-warning'
-  return 'badge bg-info'
-}
-
-async function deleteTask(id) {
-  const result = await showDialog(
-    'Delete Task?',
-    'This action cannot be undone.',
-    'Yes, delete it!'
-  )
-  if (result.isConfirmed) {
-    tasks.value = tasks.value.filter(t => t.id !== id)
-    showSuccess('Task deleted successfully!')
+async function loadTasks() {
+  try {
+    loading.value = true
+    await getAllTasks()
+  } catch (e) {
+    showError('Failed to load tasks. Please try again.')
+  } finally {
+    loading.value = false
   }
 }
 
-function editTask(id) {
-  router.push({ name: 'edit-task', params: { id } })
+async function deleteTask(id) {
+  const result = await showDialog('Delete Task?', 'This action cannot be undone.', 'Yes, delete it!')
+  if (result.isConfirmed) {
+    try {
+      loading.value = true
+      const ok = await remove(id)
+      if (ok) { showSuccess('Task deleted!'); await loadTasks() }
+    } catch (e) {
+      showError('Failed to delete task.')
+    } finally {
+      loading.value = false
+    }
+  }
 }
+
+const statusClass = (s) => s === 'DONE' ? 'badge bg-success' : s === 'IN_PROGRESS' ? 'badge bg-warning text-dark' : 'badge bg-secondary'
+const priorityClass = (p) => p === 'HIGH' ? 'badge bg-danger' : p === 'MEDIUM' ? 'badge bg-warning text-dark' : 'badge bg-info text-dark'
+
+onMounted(loadTasks)
 </script>
 
 <template>
-  <div class="page-heading">
+  <div>
     <div class="d-flex justify-content-between align-items-center mb-4">
       <div>
         <h3>My Tasks</h3>
@@ -57,17 +54,15 @@ function editTask(id) {
 
     <div class="card">
       <div class="card-body">
-        <div class="table-responsive">
+        <div class="text-center py-4" v-if="loading">
+          <AppSpinner :loading="loading" />
+        </div>
+        <div class="table-responsive" v-else>
           <table class="table table-hover">
             <thead>
               <tr>
-                <th>#</th>
-                <th>Title</th>
-                <th>Description</th>
-                <th>Priority</th>
-                <th>Status</th>
-                <th>Due Date</th>
-                <th>Actions</th>
+                <th>#</th><th>Title</th><th>Description</th>
+                <th>Priority</th><th>Status</th><th>Due Date</th><th>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -79,16 +74,10 @@ function editTask(id) {
                 <td><span :class="statusClass(task.status)">{{ task.status }}</span></td>
                 <td>{{ task.dueDate }}</td>
                 <td>
-                  <button
-                    class="btn btn-sm btn-warning me-1"
-                    @click="editTask(task.id)"
-                  >
+                  <RouterLink class="btn btn-sm btn-warning me-1" :to="{ name: 'edit-task', params: { id: task.id } }">
                     <i class="bi bi-pencil"></i>
-                  </button>
-                  <button
-                    class="btn btn-sm btn-danger"
-                    @click="deleteTask(task.id)"
-                  >
+                  </RouterLink>
+                  <button class="btn btn-sm btn-danger" @click="deleteTask(task.id)">
                     <i class="bi bi-trash"></i>
                   </button>
                 </td>

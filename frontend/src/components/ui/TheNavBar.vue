@@ -5,7 +5,7 @@ import {useRouter} from "vue-router";
 
 const router = useRouter()
 const authStore = useAuthStore()
-const email = authStore.loggedInUser?.sub
+const firstName = authStore.loggedInUser?.firstName
 
 function onLogOut() {
   authStore.logOut()
@@ -37,7 +37,7 @@ function onLogOut() {
             <a href="#" data-bs-toggle="dropdown" aria-expanded="false">
               <div class="user-menu d-flex">
                 <div class="user-name text-end me-3">
-                  <h6 class="mb-0 text-gray-600">{{ email }}</h6>
+                  <h6 class="mb-0 text-gray-600">{{ firstName }}</h6>
                   <p class="mb-0 text-sm text-gray-600">{{ authStore.loggedInUser?.role }}</p>
                 </div>
                 <div class="user-img d-flex align-items-center">
@@ -49,16 +49,20 @@ function onLogOut() {
             </a>
             <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton" style="min-width: 11rem">
               <li>
-                <h6 class="dropdown-header">Hello, {{ authStore.loggedInUser?.name }}!</h6>
+                <h6 class="dropdown-header">Hello, {{ firstName }}!</h6>
               </li>
               <li>
-                <a class="dropdown-item" href="#"><i class="icon-mid bi bi-person me-2"></i> My Profile</a>
+              <a class="dropdown-item" href="#" @click.prevent="router.push({name: 'profile'})">
+              <i class="icon-mid bi bi-person me-2"></i> My Profile
+              </a>
               </li>
               <li>
-                <a class="dropdown-item" href="#"><i class="icon-mid bi bi-gear me-2"></i> Settings</a>
-              </li>
-              <li>
-                <a class="dropdown-item" href="#"><i class="icon-mid bi bi-wallet me-2"></i> Wallet</a>
+                <a class="dropdown-item" href="#" @click.prevent="router.push({name: 'settings'})">
+                <i class="icon-mid bi bi-gear me-2"></i> Settings
+                </a>
+                <a class="dropdown-item" href="#" @click.prevent="router.push({name: 'wallet'})">
+                <i class="icon-mid bi bi-wallet me-2"></i> Wallet
+              </a>
               </li>
               <li>
                 <hr class="dropdown-divider" />
